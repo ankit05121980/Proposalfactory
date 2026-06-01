@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proposal Factory — AI Enterprise Proposal &amp; Knowledge Platform</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">PF</span>
+      <div>
+        <h1>Proposal Factory</h1>
+        <p>AI Enterprise Proposal &amp; Knowledge Intelligence Platform</p>
+      </div>
+    </div>
+    <div id="mode-badge" class="badge badge-muted">checking…</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="generate">Generate</button>
+    <button class="tab" data-tab="library">Library</button>
+    <button class="tab" data-tab="search">Search</button>
+    <button class="tab" data-tab="factory">Factory</button>
+    <button class="tab" data-tab="agents">Agents</button>
+    <button class="tab" data-tab="expand">Expand</button>
+  </nav>
+
+  <main>
+    <!-- GENERATE -->
+    <section id="generate" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>Generate Proposal Package</h2>
+          <label>Client name<input id="g-client" value="Globex Financial" /></label>
+          <label>Engagement name<input id="g-engagement" value="Core Platform Modernization" /></label>
+          <label>Domain<select id="g-domain"></select></label>
+          <label>Target pages (per document)<input id="g-pages" type="number" value="60" min="5" max="300" /></label>
+          <label>Artifacts to generate</label>
+          <div id="g-include" class="chips"></div>
+          <label class="inline"><input id="g-pres" type="checkbox" checked /> Generate presentation</label>
+          <label class="inline"><input id="g-review" type="checkbox" checked /> Run AI review &amp; enrichment</label>
+          <label>Input documents (RFP/RFI/SOW/BRD…) — paste text<textarea id="g-docs" rows="6" placeholder="Paste RFP / requirements text here. The platform extracts requirements automatically (lines with shall/must/should…)."></textarea></label>
+          <button id="g-run" class="primary">Generate Package</button>
+          <p class="hint">Or upload files below (txt, md, docx).</p>
+          <input id="g-files" type="file" multiple />
+          <button id="g-upload">Upload &amp; Generate</button>
+        </div>
+        <div class="card">
+          <h2>Result</h2>
+          <div id="g-status" class="status"></div>
+          <div id="g-orchestration"></div>
+          <div id="g-results" class="results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="library" class="panel">
+      <div class="card">
+        <h2>Artifact Library</h2>
+        <div class="filters">
+          <select id="lib-type"><option value="">All types</option></select>
+          <select id="lib-domain"><option value="">All domains</option></select>
+          <button id="lib-refresh">Refresh</button>
+        </div>
+        <div id="lib-results" class="results"></div>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="search" class="panel">
+      <div class="card">
+        <h2>Enterprise Search</h2>
+        <div class="filters">
+          <input id="s-query" placeholder="e.g. zero-trust security for banking payments" />
+          <select id="s-mode">
+            <option value="semantic">Semantic / Vector</option>
+            <option value="graph">Knowledge Graph</option>
+          </select>
+          <button id="s-run" class="primary">Search</button>
+        </div>
+        <div id="s-results" class="results"></div>
+      </div>
+    </section>
+
+    <!-- FACTORY -->
+    <section id="factory" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h3>Case Study Factory</h3>
+          <label>Domain<select id="cs-domain"></select></label>
+          <label>Count<input id="cs-count" type="number" value="3" min="1" max="50" /></label>
+          <button id="cs-run">Generate Case Studies</button>
+        </div>
+        <div class="card">
+          <h3>Knowledge Repository</h3>
+          <label>Count<input id="kn-count" type="number" value="5" min="1" max="50" /></label>
+          <button id="kn-run">Generate Knowledge Articles</button>
+        </div>
+        <div class="card">
+          <h3>Compliance Engine</h3>
+          <label>Framework<select id="cmp-fw"></select></label>
+          <label>Domain<select id="cmp-domain"></select></label>
+          <button id="cmp-run">Generate Compliance Response</button>
+        </div>
+        <div class="card">
+          <h3>Presentation Factory</h3>
+          <label>Deck type<select id="pr-type">
+            <option value="executive">Executive</option>
+            <option value="architecture">Architecture</option>
+            <option value="proposal">Proposal</option>
+            <option value="discovery">Discovery Workshop</option>
+          </select></label>
+          <label>Slides<input id="pr-slides" type="number" value="28" min="6" max="50" /></label>
+          <button id="pr-run">Generate Deck</button>
+        </div>
+      </div>
+      <div id="factory-results" class="results"></div>
+    </section>
+
+    <!-- AGENTS -->
+    <section id="agents" class="panel">
+      <div class="card">
+        <h2>AI Agent Team</h2>
+        <div id="agents-list" class="agent-grid"></div>
+      </div>
+    </section>
+
+    <!-- EXPAND -->
+    <section id="expand" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Repository Targets</h2>
+          <div id="stats"></div>
+        </div>
+        <div class="card">
+          <h2>Continuous Expansion</h2>
+          <p class="hint">Generate additional documents automatically to close gaps and grow the repository toward target volumes.</p>
+          <label>Artifacts per iteration<input id="ex-batch" type="number" value="50" min="1" max="500" /></label>
+          <button id="ex-run" class="primary">Run Expansion Iteration</button>
+          <div id="ex-status" class="status"></div>
+          <h3>Gap Analysis</h3>
+          <div id="gap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><p>Proposal Factory · runs fully offline with a deterministic content engine, or connected to an LLM when configured.</p></footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
