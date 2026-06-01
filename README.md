@@ -56,6 +56,40 @@ browse the artifact library, run enterprise search, drive the case-study /
 knowledge / compliance / presentation factories, inspect the agent team, and
 run continuous-expansion iterations.
 
+
+## Local deployment
+
+Pick whichever you prefer — all three serve the UI at `http://localhost:8000`.
+
+### Option A — one-line bootstrap script (recommended)
+
+```bash
+./run.sh                 # creates .venv, installs deps, serves on :8000
+PORT=9000 ./run.sh       # custom port
+./run.sh --reload        # dev mode with autoreload
+```
+
+### Option B — manual virtualenv
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m proposal_factory serve --port 8000
+```
+
+### Option C — Docker
+
+```bash
+docker compose up --build        # http://localhost:8000, data persisted in a volume
+# or without compose:
+docker build -t proposal-factory .
+docker run --rm -p 8000:8000 -v "$PWD/data:/data" proposal-factory
+```
+
+Then open <http://localhost:8000>. The header badge shows **Offline engine**
+(no key needed) or **LLM** when a provider is configured. Interactive API docs
+are at <http://localhost:8000/docs>.
+
 ---
 
 ## Command line

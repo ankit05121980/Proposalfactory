@@ -1,0 +1,20 @@
+services:
+  proposal-factory:
+    build: .
+    image: proposal-factory:latest
+    container_name: proposal-factory
+    ports:
+      - "8000:8000"
+    environment:
+      PF_DATA_DIR: /data
+      # Optional: connect a real LLM (OpenAI-compatible). Leave unset for
+      # fully-offline mode using the deterministic content engine.
+      # PF_LLM_API_KEY: ${PF_LLM_API_KEY:-}
+      # PF_LLM_BASE_URL: ${PF_LLM_BASE_URL:-https://api.openai.com/v1}
+      # PF_LLM_MODEL: ${PF_LLM_MODEL:-gpt-4o-mini}
+    volumes:
+      - pf-data:/data
+    restart: unless-stopped
+
+volumes:
+  pf-data:
