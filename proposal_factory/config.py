@@ -8,6 +8,7 @@ offline (deterministic content engine) and connected to a real LLM provider
 from __future__ import annotations
 
 import os
+import tempfile
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -30,14 +31,27 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _default_data_dir() -> Path:
+    """Resolve a writable data directory.
+
+    Honours ``PF_DATA_DIR`` when set. On serverless platforms (Vercel/AWS
+    Lambda) the working directory is read-only, so we default to a temp dir.
+    """
+
+    explicit = os.getenv("PF_DATA_DIR")
+    if explicit:
+        return Path(explicit).resolve()
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return Path(tempfile.gettempdir()) / "proposal-factory-data"
+    return Path("data").resolve()
+
+
 @dataclass
 class Settings:
     """Platform settings resolved from environment variables."""
 
     # Storage ---------------------------------------------------------------
-    data_dir: Path = field(
-        default_factory=lambda: Path(os.getenv("PF_DATA_DIR", "data")).resolve()
-    )
+    data_dir: Path = field(default_factory=lambda: _default_data_dir())
 
     # LLM provider ----------------------------------------------------------
     # When ``llm_api_key`` is empty the platform falls back to the fully
@@ -63,9 +77,19 @@ class Settings:
     use_llm: bool = field(default_factory=lambda: _env_bool("PF_USE_LLM", True))
 
     def __post_init__(self) -> None:
-        self.data_dir.mkdir(parents=True, exist_ok=True)
+        # Serverless / read-only filesystems (e.g. Vercel) only allow writes to
+        # a temp directory. If the configured data dir is not writable, fall
+        # back to a writable temp location so the platform still runs.
+        try:
+            self.data_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            self.data_dir = Path(tempfile.gettempdir()) / "proposal-factory-data"
+            self.data_dir.mkdir(parents=True, exist_ok=True)
         for sub in ("artifacts", "uploads", "exports", "index"):
-            (self.data_dir / sub).mkdir(parents=True, exist_ok=True)
+            try:
+                (self.data_dir / sub).mkdir(parents=True, exist_ok=True)
+            except OSError:
+                pass
 
     # Convenience -----------------------------------------------------------
     @property

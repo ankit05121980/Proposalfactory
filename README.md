@@ -90,6 +90,34 @@ Then open <http://localhost:8000>. The header badge shows **Offline engine**
 (no key needed) or **LLM** when a provider is configured. Interactive API docs
 are at <http://localhost:8000/docs>.
 
+
+## Deploy to Vercel
+
+The repo includes `vercel.json` and a serverless entry point at `api/index.py`,
+so it deploys to Vercel as a Python serverless function.
+
+**One-click:** [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/ankit05121980/Proposalfactory)
+
+**Or via the CLI:**
+
+```bash
+npm i -g vercel
+vercel            # preview deploy (link/create the project when prompted)
+vercel --prod     # production deploy
+```
+
+To use a real LLM on Vercel, add Project → Settings → Environment Variables:
+`PF_LLM_API_KEY`, `PF_LLM_BASE_URL`, `PF_LLM_MODEL`. Otherwise it runs in
+offline-engine mode.
+
+> **Serverless caveats.** Vercel functions are **stateless** with a **read-only
+> filesystem** (only `/tmp` is writable) and **per-request time limits**
+> (`maxDuration` is set to 60s in `vercel.json`). On-the-fly generation, export,
+> search and the full UI work, but the artifact **repository does not persist**
+> across cold starts, and very large packages (e.g. 300-page documents) may
+> exceed the time limit. For a persistent, long-running deployment use the
+> Docker image or a host like Render / Railway / Fly.io.
+
 ---
 
 ## Command line

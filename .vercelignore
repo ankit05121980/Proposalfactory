@@ -1,0 +1,15 @@
+.venv/
+venv/
+data/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+tests/
+.git/
+Dockerfile
+docker-compose.yml
+run.sh
+.DS_Store
+.idea/
+.vscode/
